@@ -889,8 +889,8 @@ sub help {
    that is passed as an argument to plugin to calculate in/out bandwidth
    instead of storing data in temporary file. But that can give very spiky
    results so by using -F you can force plugin to still use cache data file.
-   Name of the file is a paramter to this option and provides first part
-   of the path for temporary file.
+   A filename ending in a dot is a prefix: the host and interface name
+   are appended automatically. Otherwise the value is the complete filename.
 -t, --timeout=INTEGER
    timeout for SNMP in seconds (Default: 5)
 -V, --version
@@ -1800,13 +1800,13 @@ for (my $i=0;$i < $num_int; $i++) {
   if (defined ($o_checkperf) && $int_status==1) {
     # WL: checks if previous performance data & time last check was run are available
     if ($o_filestore || !defined($o_prevperf)) {
-        if ($o_filestore && length($o_filestore)>1) {
+        if ($o_filestore && length($o_filestore)>1 && $o_filestore !~ /\.$/) {
 	  $temp_file_name=$o_filestore;
         }
         else {
 	  $temp_file_name=$descr[$i];
 	  $temp_file_name =~ s/[ ;\/]/_/g;
-	  $temp_file_name = $o_base_dir . $o_host ."." . $temp_file_name;
+	  $temp_file_name = ($o_filestore && $o_filestore =~ /\.$/ ? $o_filestore : $o_base_dir) . $o_host ."." . $temp_file_name;
         }
         # First, read entire file
         my @ret_array=read_file($temp_file_name,$n_items_check);
